@@ -3,6 +3,7 @@
 import time
 from datetime import datetime
 import pytz
+import random
 
 class Generator:
     """Utility class for generating unique IDs in base62 format."""
@@ -34,25 +35,36 @@ class Generator:
         return int(dt.timestamp() * 1000)
 
 
-    def generate(self):
+    def gen(self, length=9):
         """Generates a unique ID based on the current time and a counter."""
-        self.counter += 1
-        if not self.last_mill:
-            self.last_mill = self.get_current_millis()
+        if not (6 <= length <= 9):
+            raise ValueError("Length must be between 6 and 9")
+        Generator.counter += 1
+        if not Generator.last_mill:
+            Generator.last_mill = self.get_current_millis()
         current_millis = self.get_current_millis()
 
-        if current_millis != self.last_mill:
-            self.counter = 0
-            self.last_mill = current_millis          
+        if current_millis != Generator.last_mill:
+            Generator.counter = 0
+            Generator.last_mill = current_millis          
         timestamp = int(time.time() * 1000)
-        unique_number = timestamp * 1000 + self.counter 
-        return self.encode_base62(unique_number)
+        Generator.counter += random.randint(1,4)
+        unique_number = timestamp * 1000 + Generator.counter
+        token = self.encode_base62(unique_number)
+        if (length < 9):
+            token = token[-length:]
+        return token
+
+    @staticmethod
+    def generate(length=9):
+        """Static method to generate a unique ID."""
+        generator = Generator()
+        return generator.gen(length=length)
 
 
 if __name__ == "__main__":
     # Example usage
-    hashing_util = Generator()
-    unique_id = hashing_util.generate()
+    unique_id = Generator.generate()
     print(f"Generated unique ID: {unique_id}")
     for i in range(5):
-        print(hashing_util.generate())
+        print(Generator.generate(6))
